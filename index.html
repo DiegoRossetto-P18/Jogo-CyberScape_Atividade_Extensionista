@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR" style="background:#050403">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/png" href="/cenas/logo_ABA.png?v=1" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CyberEscape — Escape Room contra Golpes Virtuais</title>
+    <script>
+      // Qualquer falha no carregamento ou execução aparece na tela, em vez de tela preta.
+      function showLoadError(detail) {
+        var el = document.getElementById("load-error");
+        if (!el) return;
+        el.style.display = "flex";
+        if (detail) {
+          var d = document.getElementById("load-error-detail");
+          if (d) d.textContent = String(detail).slice(0, 300);
+        }
+      }
+      window.addEventListener(
+        "error",
+        function (e) {
+          if (e.target && e.target.tagName === "SCRIPT") {
+            showLoadError("Falha ao carregar o script do jogo.");
+          } else if (e.message) {
+            showLoadError(e.message);
+          }
+        },
+        true
+      );
+      window.addEventListener("unhandledrejection", function (e) {
+        showLoadError(e.reason && e.reason.message ? e.reason.message : "Erro assíncrono desconhecido.");
+      });
+      window.addEventListener("DOMContentLoaded", function () {
+        setTimeout(function () {
+          var root = document.getElementById("root");
+          if (root && root.childElementCount === 0) {
+            showLoadError("O jogo demorou demais para iniciar.");
+          }
+        }, 2500);
+      });
+    </script>
+  </head>
+  <body style="background:#050403; margin:0">
+    <div id="root"></div>
+    <div
+      id="load-error"
+      style="display:none; min-height:100vh; background:#050403; color:#e9e2cc; font-family:Georgia,serif; align-items:center; justify-content:center; flex-direction:column; gap:12px; padding:24px; text-align:center"
+    >
+      <p style="font-size:1.2rem; margin:0">O jogo não conseguiu carregar completamente.</p>
+      <p id="load-error-detail" style="color:#c9a84c; margin:0; font-family:monospace; word-break:break-all"></p>
+      <p style="color:#c9a84c; margin:0">Tente recarregar a página ou limpar o cache do navegador.</p>
+    </div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>
