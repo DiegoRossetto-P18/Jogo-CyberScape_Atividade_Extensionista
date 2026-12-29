@@ -284,7 +284,7 @@ function resolveSceneImage({
       return "/cenas/cena7-1.jpg";
 
     case 9:
-      return null; // cai no Scene9 SVG até você adicionar cena9-1.jpg
+      return "/cenas/cena9-1.jpg";
 
     default:
       return null;

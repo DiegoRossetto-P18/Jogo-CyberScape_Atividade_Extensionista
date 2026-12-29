@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { GOOGLE_FORMS_URL, SCENES, type Choice, type SceneData } from "./game/scenesData";
 import { SceneArt } from "./game/SceneArt";
 import { SpeechBubble } from "./game/SpeechBubble";
@@ -207,6 +207,8 @@ export default function App() {
   const [logOpen, setLogOpen] = useState(false);
   const [log, setLog] = useState<SessionRecord[]>(() => loadLog());
   const [stage, setStage] = useState<"cutscene" | "choices" | "feedback">("cutscene");
+  const [advancing, setAdvancing] = useState(false);
+  const advanceTimerRef = useRef<number | null>(null);
   const [lineMeta, setLineMeta] = useState<{ index: number; who: string; text: string }>({
     index: 0,
     who: "",
@@ -225,6 +227,14 @@ export default function App() {
     document.documentElement.classList.toggle("big-font", bigFont);
   }, [bigFont]);
 
+  useEffect(() => {
+    return () => {
+      if (advanceTimerRef.current !== null) {
+        window.clearTimeout(advanceTimerRef.current);
+      }
+    };
+  }, []);
+
   const nowParts = () => {
     const d = new Date();
     const p = (n: number) => String(n).padStart(2, "0");
@@ -242,6 +252,7 @@ export default function App() {
     setHints(3);
     setFeedbackChoice(null);
     setHintOpen(false);
+    setAdvancing(false);
     setLineMeta({ index: 0, who: SCENES[0].intro[0]?.who ?? "", text: SCENES[0].intro[0]?.text ?? "" });
     setStage("cutscene");
     setPhase("play");
@@ -289,14 +300,20 @@ export default function App() {
   const scoreSoFar = () => Math.max(0, sceneIdx * 100 - (3 - hints) * 10);
 
   const advance = () => {
+    if (advancing) return;
     sfxClick();
     if (sceneIdx + 1 < SCENES.length) {
+      setAdvancing(true);
       const nextScene = SCENES[sceneIdx + 1];
-      setSceneIdx(sceneIdx + 1);
-      setFeedbackChoice(null);
-      setHintOpen(false);
-      setLineMeta({ index: 0, who: nextScene.intro[0]?.who ?? "", text: nextScene.intro[0]?.text ?? "" });
-      setStage("cutscene");
+      advanceTimerRef.current = window.setTimeout(() => {
+        setSceneIdx(sceneIdx + 1);
+        setFeedbackChoice(null);
+        setHintOpen(false);
+        setLineMeta({ index: 0, who: nextScene.intro[0]?.who ?? "", text: nextScene.intro[0]?.text ?? "" });
+        setStage("cutscene");
+        setAdvancing(false);
+        advanceTimerRef.current = null;
+      }, 350);
     } else {
       sfxVictory();
       finishSession(`SOBREVIVEU às ${SCENES.length} armadilhas`, SCENES.length * 100 + hints * 25);
@@ -312,7 +329,12 @@ export default function App() {
   };
 
   const restart = () => {
+    if (advanceTimerRef.current !== null) {
+      window.clearTimeout(advanceTimerRef.current);
+      advanceTimerRef.current = null;
+    }
     sfxClick();
+    setAdvancing(false);
     setPhase("title");
     setFeedbackChoice(null);
     setSceneIdx(0);
